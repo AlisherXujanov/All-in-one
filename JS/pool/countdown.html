@@ -36,6 +36,7 @@
             thisYear, thisMonth, thisDay, thisHours, futureMinutes, thisSeconds
         )
         if (countDownDate > 0) { start() }
+        
         function start(on = true) {
             let time = setInterval(function () {
                 var now = new Date().getTime();
@@ -64,6 +65,7 @@
                 document.getElementById("countdownDiv").innerHTML = "Время вышло!";
             }
         }
+        
         function stop() {
             start(false)
         }

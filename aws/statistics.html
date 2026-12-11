@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AWS students</title>
+  <style>
+    :root {
+      --sheet: #eef2f4;
+      --ink: #1a2332;
+      --muted: #3e4a59;
+      --line: #d5dce3;
+      --paper: #ffffff;
+      --foundation: #1f4e79;
+      --architecture: #c4622d;
+      --architecture-ink: #8a3e16;
+      --track: #e6ebef;
+      --focus: #1f4e79;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      background: var(--sheet);
+      color: var(--ink);
+      font-family: "Segoe UI", Candara, sans-serif;
+      font-size: 16px;
+      line-height: 1.45;
+    }
+
+    .page {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 32px 20px 56px;
+      padding-left: max(20px, env(safe-area-inset-left));
+      padding-right: max(20px, env(safe-area-inset-right));
+    }
+
+    h1,
+    h2,
+    .band-stat b,
+    .course-count b {
+      font-family: Candara, "Segoe UI", sans-serif;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(32px, 5vw, 48px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+    }
+
+    .summary {
+      margin: 10px 0 0;
+      max-width: 38rem;
+      font-size: 17px;
+      line-height: 1.45;
+      color: var(--ink);
+    }
+
+    .chart-panel {
+      margin-top: 36px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      padding: 22px 18px 14px;
+    }
+
+    .chart-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 36px;
+    }
+
+    .chart-grid.one {
+      grid-template-columns: 1fr;
+    }
+
+    .course h2 {
+      margin: 0;
+      padding-top: 10px;
+      border-top: 3px solid var(--course);
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      color: var(--course);
+    }
+
+    .course-count {
+      margin: 4px 0 12px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .bands {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .band {
+      display: grid;
+      grid-template-columns: 7.25rem minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: center;
+      width: 100%;
+      min-height: 84px;
+      padding: 8px 8px;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      text-align: left;
+    }
+
+    .top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px 20px;
+    }
+
+    .segments button:focus-visible,
+    .search input:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .band-name {
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+
+    .band-name small,
+    .band-stat small {
+      display: block;
+      margin-top: 2px;
+      font-weight: 400;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .track {
+      display: block;
+      height: 36px;
+      background: var(--track);
+    }
+
+    .bar {
+      display: block;
+      width: 100%;
+      height: 36px;
+    }
+
+    .bar rect {
+      transform-box: fill-box;
+      transform-origin: left center;
+      transform: scaleX(0);
+      transition: transform 200ms ease;
+    }
+
+    .band-stat {
+      min-width: 4.5rem;
+      text-align: right;
+    }
+
+    .band-stat b {
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+
+    .caption,
+    .band-note,
+    footer,
+    .noscript {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .caption {
+      margin: 18px 4px 4px;
+    }
+
+    .band-note {
+      margin: 8px 4px 0;
+      color: var(--ink);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px 28px;
+      align-items: flex-end;
+      margin-top: 22px;
+    }
+
+    .control {
+      min-width: 0;
+      max-width: 100%;
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+
+    .control legend,
+    .search span,
+    .sort span {
+      display: block;
+      margin-bottom: 6px;
+      padding: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .hint {
+      margin: 8px 0 0;
+      max-width: 22rem;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .segments {
+      display: flex;
+    }
+
+    .segments button {
+      min-height: 44px;
+      padding: 0 16px;
+      margin: 0 0 0 -1px;
+      border: 1px solid #c5ced6;
+      background: var(--paper);
+      color: var(--ink);
+      font: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .segments button:first-child {
+      margin-left: 0;
+    }
+
+    .segments button[aria-pressed="true"] {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #fff;
+      position: relative;
+      z-index: 1;
+    }
+
+    .search {
+      flex: 1 1 220px;
+    }
+
+    .search input {
+      width: 100%;
+      min-height: 44px;
+      padding: 0 12px;
+      border: 1px solid #c5ced6;
+      border-radius: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: inherit;
+    }
+
+    .register {
+      margin-top: 28px;
+    }
+
+    .register h2 {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .students {
+      list-style: none;
+      margin: 8px 0 0;
+      padding: 0;
+    }
+
+    .student {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(11rem, 0.85fr) minmax(0, 1.1fr);
+      gap: 8px 24px;
+      align-items: center;
+      padding: 16px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .name {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    .email {
+      display: inline-block;
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 14.5px;
+      overflow-wrap: anywhere;
+      text-decoration: none;
+    }
+
+    a.email:hover {
+      text-decoration: underline;
+    }
+
+    .scores p {
+      margin: 0;
+      font-size: 14.5px;
+    }
+
+    .scores p+p {
+      margin-top: 2px;
+    }
+
+    .scores .word {
+      color: var(--muted);
+    }
+
+    .scores strong {
+      font-weight: 600;
+    }
+
+    .scores strong.done.foundation {
+      color: var(--foundation);
+    }
+
+    .scores strong.done.architecture {
+      color: var(--architecture-ink);
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag {
+      padding: 4px 8px;
+      border: 1px solid var(--line);
+      background: var(--paper);
+      font-size: 13px;
+      line-height: 1.2;
+    }
+
+    .tag.foundation {
+      border-color: var(--foundation);
+      color: var(--foundation);
+    }
+
+    .tag.architecture {
+      border-color: var(--architecture);
+      color: var(--architecture-ink);
+    }
+
+    .tag.online {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #fff;
+    }
+
+    .tag.finished {
+      background: var(--foundation);
+      border-color: var(--foundation);
+      color: #fff;
+    }
+
+    .tag.unfinished {
+      color: var(--muted);
+    }
+
+    .empty {
+      margin: 0;
+      padding: 20px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    footer {
+      margin-top: 36px;
+      max-width: 40rem;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-width: 800px) {
+      .page {
+        padding: 20px 16px 40px;
+      }
+
+      .chart-panel {
+        padding: 16px 12px 12px;
+      }
+
+      .top {
+        align-items: flex-start;
+      }
+
+      .chart-grid,
+      .chart-grid.one {
+        grid-template-columns: 1fr;
+        gap: 22px;
+      }
+
+      .course h2 {
+        font-size: 24px;
+      }
+
+      .band {
+        min-height: 64px;
+        grid-template-columns: 6.4rem minmax(0, 1fr) auto;
+        gap: 8px;
+        padding: 6px 4px;
+      }
+
+      .track,
+      .bar {
+        height: 22px;
+      }
+
+      .band-stat {
+        min-width: 3.4rem;
+      }
+
+      .band-stat b {
+        font-size: 26px;
+      }
+
+      .control,
+      .segments,
+      .segments button,
+      .sort {
+        width: 100%;
+      }
+
+      .segments {
+        flex-direction: column;
+      }
+
+      .segments button {
+        margin: -1px 0 0;
+        width: 100%;
+      }
+
+      .segments button:first-child {
+        margin-top: 0;
+      }
+
+      .lang,
+      .lang .segments,
+      .lang .segments button {
+        width: auto;
+      }
+
+      .lang .segments {
+        flex-direction: row;
+      }
+
+      .lang .segments button {
+        margin: 0 0 0 -1px;
+      }
+
+      .lang .segments button:first-child {
+        margin: 0;
+      }
+
+      .student {
+        grid-template-columns: 1fr;
+        gap: 6px;
+        align-items: start;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .bar rect {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="page">
+    <header class="top">
+      <h1 id="title">AWS students</h1>
+      <div class="lang">
+        <span class="sr-only" id="lang-label">Language</span>
+        <div class="segments" role="group" aria-labelledby="lang-label">
+          <button type="button" data-lang="en" aria-pressed="true">English</button>
+          <button type="button" data-lang="ru" aria-pressed="false">Русский</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="controls">
+      <fieldset class="control">
+        <legend id="legend-who">Students</legend>
+        <div class="segments">
+          <button type="button" data-group="who" data-value="all" aria-pressed="true">All students</button>
+          <button type="button" data-group="who" data-value="online" aria-pressed="false">Online</button>
+        </div>
+        <p class="hint" id="hint-who">Online is the current online cohort.</p>
+      </fieldset>
+      <fieldset class="control">
+        <legend id="legend-course">Course</legend>
+        <div class="segments">
+          <button type="button" data-group="course" data-value="all" aria-pressed="true">All courses</button>
+          <button type="button" data-group="course" data-value="foundation" aria-pressed="false">Foundation</button>
+          <button type="button" data-group="course" data-value="architecture" aria-pressed="false">Architecture</button>
+        </div>
+        <p class="hint" id="hint-course">Choosing a course shows only that course.</p>
+      </fieldset>
+      <fieldset class="control">
+        <legend id="legend-progress">Progress</legend>
+        <div class="segments">
+          <button type="button" data-group="progress" data-value="all" aria-pressed="true">All</button>
+          <button type="button" data-group="progress" data-value="finished" aria-pressed="false">Finished</button>
+          <button type="button" data-group="progress" data-value="unfinished" aria-pressed="false">Unfinished</button>
+        </div>
+        <p class="hint" id="hint-progress">Finished means a final score of 80% or higher.</p>
+      </fieldset>
+      <label class="search">
+        <span id="search-label">Search</span>
+        <input id="search" type="search" placeholder="Name or email" autocomplete="off" enterkeyhint="search">
+      </label>
+      <fieldset class="control sort">
+        <legend id="legend-sort">Sort</legend>
+        <div class="segments">
+          <button type="button" data-group="sort" data-value="name" aria-pressed="true">Name</button>
+          <button type="button" data-group="sort" data-value="score" aria-pressed="false">Score</button>
+        </div>
+      </fieldset>
+    </div>
+
+    <section class="register" aria-labelledby="summary">
+      <h2 id="summary" aria-live="polite"></h2>
+      <ol class="students" id="list"></ol>
+    </section>
+
+    <section class="chart-panel" aria-labelledby="chart-title">
+      <h2 id="chart-title" class="sr-only">Progress by course</h2>
+      <div class="chart-grid" id="chart"></div>
+      <p class="caption" id="caption"></p>
+      <div class="sr-only">
+        <table id="chart-table">
+          <caption id="table-caption">Student counts by course and progress</caption>
+          <thead>
+            <tr>
+              <th scope="col" id="col-course">Course</th>
+              <th scope="col" id="col-none">Not started</th>
+              <th scope="col" id="col-early">Early, 1 to 39 percent</th>
+              <th scope="col" id="col-mid">Midway, 40 to 79 percent</th>
+              <th scope="col" id="col-done">Finished, 80 to 100 percent</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer id="footer">Grades exported 10 Dec 2026. A course counts as finished at a final score of 80% or higher.
+    </footer>
+    <noscript class="noscript">
+      <p>This page needs JavaScript to filter the roster.</p>
+    </noscript>
+  </main>
+
+  <script id="roster"
+    type="application/json">[{"name":"Abdijabborova Gulnoza Bahodir qizi","email":"gulnozaabdijabborova1@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"Abdimurodova Jasmina","email":null,"online":false,"foundation":0.0,"architecture":null},{"name":"Abduakhad Shukurullaev","email":"abduakhads@gmail.com","online":false,"foundation":99.74,"architecture":null},{"name":"Abdugaffarova Feruza","email":"abdugaffarovaferuza06@gmail.com","online":false,"foundation":44.43,"architecture":null},{"name":"Abdulloyev Abduvakil","email":"anerewhy07@gmail.com","online":false,"foundation":32.68,"architecture":null},{"name":"Abdumajitova Mohinur","email":"mohinurm812@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"Abdumalikova Kamola","email":"abdumalikovakamola30@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"Abdumuminova Durdona","email":"aliya1322ali@gmail.com","online":false,"foundation":14.74,"architecture":null},{"name":"Abdumuminova Sevinch","email":"msevinch850@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"Abdunaviyeva Maftuna","email":"xjamolovnaa@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"Abdurahmonov Muhammadshukur","email":"abdurahmonovmuhammadshukur@gmail.com","online":false,"foundation":55.92,"architecture":null},{"name":"Abdurashidov Abdulaziz","email":"rashidov09200@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"Abdurasulov Shohrukh","email":"shokhruxabdurasulov0@gmail.com","online":false,"foundation":99.21,"architecture":61.25},{"name":"Abduxafizov Firuz","email":"frostywikings@gmail.com","online":false,"foundation":88.76,"architecture":null},{"name":"Abduxamidov Behruz","email":"abduhamidov00008@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"Abrorov Abrorxon","email":"ppvbuyppv@gmail.com","online":false,"foundation":98.98,"architecture":87.01},{"name":"Abrorqulov Dalerjon","email":"dilshodnarziqulov824@gmail.com","online":false,"foundation":13.16,"architecture":null},{"name":"Akramov Abduraxmon","email":"akramovabdurahmon32@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"Akramxo'ja Ziyotxo'jayev","email":"ziyotkhujayevakramkhuja@gmail.com","online":false,"foundation":10.53,"architecture":null},{"name":"Alijon Sobiraliyev","email":"alijongulyamov03@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"Aliqulov Shaxzod","email":"shaxzodbekaliqulov12@gmail.com","online":false,"foundation":72.43,"architecture":null},{"name":"Allaberdiyeva Zuhra","email":"allaberdiyevazuhra65@gmail.com","online":false,"foundation":35.22,"architecture":null},{"name":"Amirjon Sabirov","email":"sobirovamir104@gmail.com","online":false,"foundation":19.47,"architecture":0.0},{"name":"Amriddinov sherzod","email":"sherzodamriddenov@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"Amriddinova Moxina","email":"moxinaamriddinova3@gmail.com","online":false,"foundation":75.86,"architecture":60.48},{"name":"Anvar Toshboltayev","email":"a36887756@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"Ashrafova Nozima","email":"ashrafovanozima918@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"Aslamova Mexri","email":"ibrohimaslamov808@gmail.com","online":false,"foundation":20.88,"architecture":null},{"name":"Aslonova Amira","email":"satipovamaya@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"Asqarov Xalil","email":"xalil19m8b@umail.uz","online":true,"foundation":77.59,"architecture":null},{"name":"Axmadova Mehribonu","email":"akhmadova272@gmail.com","online":false,"foundation":1.97,"architecture":null},{"name":"Axmedova Sarvinoz","email":"axmedovas7776777@gmail.com","online":false,"foundation":98.68,"architecture":95.52},{"name":"Aziza Bahritdinova","email":"azizabahritdinova07@gmail.com","online":false,"foundation":69.82,"architecture":null},{"name":"Aziza Nurniyozova","email":"azizanurniyozova62@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"Azizjon Zayniyev","email":"zayniyevazizjon1@gmail.com","online":false,"foundation":57.15,"architecture":3.04},{"name":"Bahora Abdurasulova","email":"bahoraabdurasulova02@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"Behruzbek Asqarov","email":"Behruzbekasqarov06@gmail.com","online":false,"foundation":37.63,"architecture":null},{"name":"Chuliyeva Nozanin","email":"nozaninmakhmudovna@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"Dilnora Norpulatova","email":"h82335336@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"Dilshodbek Orazov","email":"orozovdilshod@gmail.com","online":false,"foundation":14.74,"architecture":null},{"name":"Doniyor Kuziyev","email":"doni271828@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"Erkinov Asliddin","email":"createbek@gmail.com","online":false,"foundation":99.25,"architecture":null},{"name":"Erkinova Sarvara","email":"sarvaraerkinova538@gmail.com","online":false,"foundation":52.63,"architecture":null},{"name":"Esanova Ruxshona","email":"ruxshonaesanova610@gmail.com","online":false,"foundation":31.75,"architecture":null},{"name":"Eshqulova Zinnnura","email":"zinnuraeshqulova@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"Farmonova Jasmina","email":"jjasmina19m8a@umail.uz","online":true,"foundation":0.0,"architecture":null},{"name":"Farzona Elnazarova","email":"farzonaelnazarova07@gmail.com","online":false,"foundation":14.61,"architecture":null},{"name":"Faxridinov Firdavs","email":"firdavsjonf08@gmail.com","online":false,"foundation":21.05,"architecture":null},{"name":"Fayzullayeva Anora","email":"anorafayzullayeva008@gmail.com","online":false,"foundation":64.61,"architecture":null},{"name":"Feruz Nasriddinov","email":"feruznasriddinov7@gmail.com","online":false,"foundation":83.95,"architecture":57.25},{"name":"Firdavs Faxridinov","email":null,"online":false,"foundation":0.0,"architecture":null},{"name":"Gaybullayeva Gulsevar","email":"gulsevar19m8a@umail.uz","online":true,"foundation":0.0,"architecture":null},{"name":"Gulhayo Berdiyeva","email":"berdievagulhae456@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"Gulsevar Teshayeva","email":"gulsevarteshayeva72@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"Gʻulomova Mahliyo","email":"boboxonovbahrom58@gmail.com","online":false,"foundation":4.21,"architecture":null},{"name":"Habibova Sarvinoz","email":"sarvinozhabibova997@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"Hoshimova Sevinch","email":"sevinchhoshimova940@gmail.com","online":false,"foundation":82.14,"architecture":null},{"name":"Husenov Sardor","email":"sardorhusenov2021@gmail.com","online":false,"foundation":86.53,"architecture":92.97},{"name":"Ibadillayeva Charosxon","email":"charos19m8a@umail.uz","online":true,"foundation":15.79,"architecture":null},{"name":"Ibragimov Mirzoali","email":"dilshodxodjanov@gmail.com","online":false,"foundation":56.67,"architecture":61.73},{"name":"Ilashova Dilnoz","email":"ilashovadilnoza5@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"Intizor Mamadova","email":null,"online":false,"foundation":0.0,"architecture":null},{"name":"Isanova Muborak","email":"m3425667@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"Islomova Mehribon","email":"mehribonislomova192@gmail.com","online":false,"foundation":10.53,"architecture":null},{"name":"Ismoilova Gulshoda","email":"gulshoda19m8a@umail.uz","online":true,"foundation":0.0,"architecture":null},{"name":"Isroilov Sardorbek","email":"sardor.sardor56701@gmail.com","online":false,"foundation":4.39,"architecture":null},{"name":"Isroilova Gulruh","email":"isroilovagulruh6@gmail.com","online":false,"foundation":9.47,"architecture":null},{"name":"Itolmasova Sevinchxon","email":"sevinchxonitolmasova@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"Jabborov Javohir","email":"jaborovjavoxir021@gmail.com","online":false,"foundation":23.68,"architecture":null},{"name":"Jahongir Rashidov","email":"jahongirrashidov101@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"Jahongir Zayniddinov","email":"jahongirzayniddinov0811@gmail.com","online":false,"foundation":5.26,"architecture":null},{"name":"Jamoliddin Qaxxorov","email":"jamoliddinqaxxorov47@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"Jonibek Xamraqulov","email":"hamraqulovjonibek5@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"Jumaqulova Gulnora","email":"jumaqulovagulnora944@gmail.com","online":false,"foundation":10.0,"architecture":null},{"name":"Juraqulov Ulugbek","email":"juraqulovulugbek4616@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"Kamronbek Allanazarov","email":"kamronb3k03@gmail.com","online":false,"foundation":100.0,"architecture":97.87},{"name":"Kayumov Firdavs","email":"taskmasterxxx757@gmail.com","online":false,"foundation":22.11,"architecture":null},{"name":"Keldiyorov Oybek","email":"oybek19m7a@umail.uz","online":true,"foundation":0.0,"architecture":null},{"name":"Khasan Kamolov","email":"kamolovhasan2000@gmail.com","online":false,"foundation":null,"architecture":49.73},{"name":"Khumora Mardonova","email":"kh.mardonova@icloud.com","online":false,"foundation":0.0,"architecture":null},{"name":"Kim Aleksey","email":"kimevgeniy679@gmail.com","online":false,"foundation":4.74,"architecture":null},{"name":"Madina Maxammadjonova","email":"madinadevlp@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"Mahliyo Turakulova","email":"turakulovamakhliyo55@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"Mahmud Maqsadov","email":"maqsadovmahmud27@gmail.com","online":false,"foundation":46.32,"architecture":null},{"name":"Makhmudov Fayruz","email":"maxmudovfayruz@gmail.com","online":false,"foundation":52.63,"architecture":3.42},{"name":"Mamadaliyev Istamjon","email":"mamadaliyevistam@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"Mamarasulova Sabina","email":"sabina19m8a@umail.uz","online":true,"foundation":0.0,"architecture":null},{"name":"Mashhura Mamanazarova","email":"mashhuramamanazarova06@gmail.com","online":false,"foundation":89.64,"architecture":null},{"name":"Matyoqubova Yulduz","email":"matyoqubovayulduz887@gmail.com","online":false,"foundation":13.16,"architecture":null},{"name":"Mavlonov Amirbek","email":"maxmudovanilufar019@gmail.com","online":true,"foundation":0.0,"architecture":null},{"name":"Mavlonov Bexruz","email":"nilufarmaxmudova155@gmail.com","online":true,"foundation":15.26,"architecture":null},{"name":"Mavlonov Feruzjon","email":"feruzmavlonov19m8a@umail.uz","online":true,"foundation":0.0,"architecture":null},{"name":"Maxammadiyeva Alloma","email":"maxammadiyevanozima@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"Maxmadaminova Sevinch Farxod qizi","email":"Sevinchmahmadaminova2006@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"Maxmudova Mashhura","email":"mashhuramaxmudova49@gmail.com","online":false,"foundation":73.03,"architecture":9.34},{"name":"Maxmudova Nilufar","email":"nilufarmaxmudova122@gmail.com","online":true,"foundation":2.11,"architecture":null},{"name":"Maxsud Xaliyarov","email":"mhaliyarov@gmail.com","online":false,"foundation":97.46,"architecture":90.46},{"name":"mehriddinnormurotov06@gmail.com","email":"mehriddinnormurotov06@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"Mehriddinova Mohichehra","email":"mohichehramehriddinova510@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"Mehroj Saparov","email":"saparov.dev2026@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"Mirsadiyev Amirjon","email":"amirjonmirsadiyev53@gmail.com","online":false,"foundation":48.42,"architecture":null},{"name":"Muhammadjon Bekmirza","email":"kkarim2701@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"Muhammadjonov Mirzohidjon","email":"mirzohidjonmuhammadjonov@outlook.com","online":false,"foundation":0.0,"architecture":null},{"name":"MUSTAFOYEVA OYDINOY BAXODIR QIZI","email":"oydin19m7b@umail.uz","online":true,"foundation":0.0,"architecture":null},{"name":"Musulmonova Madina","email":"mmusulmonova19@gmail.com","online":false,"foundation":65.67,"architecture":null},{"name":"Muxiddinov Muxriddin","email":"muxidinovmuxriddin777@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"Muxtorova Charos","email":"muxtorovacharos08@gmail.com","online":false,"foundation":52.63,"architecture":null},{"name":"Naimov sardor","email":"naimovsardor42@gmail.com","online":false,"foundation":15.79,"architecture":null},{"name":"Narziyeva Maxliyo","email":"mahliyonarziyeva58@gmail.com","online":false,"foundation":10.0,"architecture":null},{"name":"Nasriddinova Nozima","email":"nasriddinovanozima030@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"Norkulov Shaxriyorjon","email":"shaxriyor19m8a@umail.uz","online":true,"foundation":null,"architecture":null},{"name":"Normuratova shahzoda","email":"shahzoda20062205@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"Norpo’latova Nozli","email":"norpolatovanozli@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"Norqulov Elbek","email":"elbek19m6a@umail.uz","online":true,"foundation":34.21,"architecture":null},{"name":"Norqulova Nastarinbegim","email":"nastarin19m8b@umail.uz","online":true,"foundation":0.0,"architecture":null},{"name":"Nosirov Shaxrizod","email":"nosirovshaxrizod@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"Nozima Jo'raboyeva","email":"nozimauktamovna438@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"Nozimaxon Alamova","email":"nozimaxonalamova@gmail.com","online":false,"foundation":98.42,"architecture":null},{"name":"Nozimova Marjona","email":"marjona19m8a@umail.uz","online":true,"foundation":0.0,"architecture":null},{"name":"Numonjon Umarov","email":"numonjonumarov1205@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"Nurilloyeva E’zoza","email":"ezozaaa19m8b@umail.uz","online":true,"foundation":0.0,"architecture":null},{"name":"Olimov Anvarjon","email":"olimovanvar007@gmail.com","online":false,"foundation":70.0,"architecture":null},{"name":"Olmurodova Jasmina","email":"faxriddinachilov83@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"Oltinbekov Jasur","email":"jasurbekoltinbekov766@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"Omadbek Raxmatjonov","email":"omadbekraxmatjonov9828@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"Omonov Javlonbek","email":"Javlon19m8b@umail.uz","online":true,"foundation":0.0,"architecture":null},{"name":"Omonullayev Firdavsbek","email":"firdavsomonullayev@gmail.com","online":false,"foundation":97.5,"architecture":null},{"name":"Orifova Sevinch","email":"sorifova713@gmail.com","online":false,"foundation":26.32,"architecture":null},{"name":"Ortiqboyev Jamshid","email":"jamshidortiqboyev52@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"Orziqulova Afruza","email":null,"online":false,"foundation":0.0,"architecture":null},{"name":"Qarshiboyeva Baxtiniso","email":"baxtinisoqarshiboyeva08@gmail.com","online":false,"foundation":100.0,"architecture":null},{"name":"Qaytarova Muxlisa","email":"qaytarovagulnoza85@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"Qohorova Jasmina","email":"jasmina19m8a@umail.uz","online":true,"foundation":0.0,"architecture":null},{"name":"Rahmon Norqulov","email":"norqulovraxmon0@gmail.com","online":false,"foundation":57.02,"architecture":null},{"name":"Rahmonov Zafar","email":"zafar2505.zr3@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"Rasulova Dilorom","email":"rasulovadilorom973@gmail.com","online":false,"foundation":30.53,"architecture":null},{"name":"Raxmanova Rayxona","email":"raikhonarakhmanova@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"Raxmatova Shaxrizoda","email":"shaxrizoda1107rr@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"Rustamov Firdavs","email":"rustamovfirdavs875@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"Saidova Parizoda","email":"parizoda19m8b@umail.uz","online":true,"foundation":0.0,"architecture":null},{"name":"Salimova Dilshoda","email":"dilshoda19m8b@umail.uz","online":true,"foundation":0.0,"architecture":null},{"name":"samadov Amirxon","email":"amirxon19m6a@umail.uz","online":true,"foundation":0.0,"architecture":null},{"name":"Sanjar Eshmuradov","email":"sanjareshmurodov108@gmail.com","online":false,"foundation":80.18,"architecture":null},{"name":"Sardor Baxromov","email":"sardorbaxromovv@gmail.com","online":false,"foundation":26.18,"architecture":null},{"name":"Sardor Ruziqulov","email":"sardorruziqulov1@gmail.com","online":false,"foundation":88.68,"architecture":null},{"name":"Sarimsoqova Sitora","email":null,"online":false,"foundation":0.0,"architecture":null},{"name":"Sattorova Sevinch","email":"sattorovasevvinch@gmail.com","online":false,"foundation":56.32,"architecture":58.21},{"name":"Sevinch Hoshimova","email":"sevinchhoshimova27@icloud.com","online":false,"foundation":4.74,"architecture":null},{"name":"Sevinch Ko'chimova","email":"kochimovasevinch320@gmail.com","online":false,"foundation":41.05,"architecture":null},{"name":"Shahinabonu Hasanova","email":"shaxinahasanova329@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"shamsiddinova Parizoda","email":"parizoda19m7a@umail.uz","online":true,"foundation":0.0,"architecture":null},{"name":"Sharifova Ra’no","email":"rano19m8b@umail.uz","online":true,"foundation":0.0,"architecture":null},{"name":"SHARIPOV ASADBEK","email":null,"online":false,"foundation":0.0,"architecture":null},{"name":"Sharipova Maxliyo Nurulla qizi","email":"sharipovamahliyo2@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"shavkatov Shavkat","email":"shavkat19m6a@umail.uz","online":true,"foundation":0.0,"architecture":null},{"name":"Shaxruz Abdullayev","email":null,"online":false,"foundation":0.0,"architecture":null},{"name":"Sherbek Muratov","email":"sherbekmurodov455@gmail.com","online":false,"foundation":73.16,"architecture":3.42},{"name":"Shodiyev Sherali","email":"sherali19m8a@umail.uz","online":true,"foundation":25.26,"architecture":null},{"name":"Shomurotova Asila","email":"asilashomurotova752@gmail.com","online":false,"foundation":10.53,"architecture":null},{"name":"Shomurotova Ruxshona","email":"shomurotovaruxshona1@gmail.com","online":false,"foundation":23.16,"architecture":null},{"name":"Shuxratova Shaxzoda","email":"shuxratovashaxzoda08@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"Sirojov Azizjon","email":"azizjansirojov@gmail.com","online":false,"foundation":null,"architecture":0.0},{"name":"Suxrob Urinboyev","email":"suxroburinboyev71@gmail.com","online":false,"foundation":46.49,"architecture":null},{"name":"Suyunova Umida","email":"umidasuyunova55@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"Temirov Suxrob","email":"suxrobtemirov2006@gmail.com","online":false,"foundation":95.3,"architecture":63.55},{"name":"Temirova Feruza","email":"feruzatemirova.0609@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"To'liboyev Shaxzodbek","email":"tshaxzod023@gmail.com","online":false,"foundation":14.74,"architecture":null},{"name":"Toirov Javohirxon","email":"javoxir111toxirov@gmail.com","online":false,"foundation":29.69,"architecture":null},{"name":"Tojiboyev Farhod","email":"wenzone5@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"Tojiyeva Guloyim","email":null,"online":false,"foundation":0.0,"architecture":null},{"name":"Toshboyev Islom","email":"islom19m6a@umail.uz","online":true,"foundation":4.74,"architecture":null},{"name":"Toxirov Mexroj","email":"mekhroj977@gmail.com","online":false,"foundation":30.04,"architecture":null},{"name":"Toʻxtasheva Gulyora","email":"gulyoratuxtasheva@gmail.com","online":false,"foundation":25.79,"architecture":null},{"name":"Turaqulov Bexruz","email":"behruz19m8b@umail.uz","online":true,"foundation":0.0,"architecture":null},{"name":"Tursunov Abbos","email":"Abbosjon1610@gmail.com","online":false,"foundation":100.0,"architecture":null},{"name":"Tursunova Charos","email":"tcharos310@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"Tuychiyeva Manzura","email":"tuychiyevamanzura80@gmail.com","online":false,"foundation":14.61,"architecture":null},{"name":"Tuyunboyev Quvonchbek","email":"quvonchbektuyunboyev2@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"Uktamjon Rakhmatullaev","email":"rakhmatullayev2019@gmail.com","online":false,"foundation":4.21,"architecture":null},{"name":"Umirova Sevinch","email":"Umirovasevinch558@gmail.com","online":false,"foundation":82.71,"architecture":0.0},{"name":"Vaxobov Javoxir","email":"zavohir798@gmail.com","online":false,"foundation":68.65,"architecture":58.16},{"name":"Xafizova Shahnoza","email":"xafizovashahnoza@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"Xalikov Shaxriyor","email":"xalikovshaxriyor3@gmail.com","online":false,"foundation":84.21,"architecture":null},{"name":"Xamdamov Mexroj","email":"mexrojxamdamov55@gmail.com","online":false,"foundation":27.76,"architecture":null},{"name":"Xayitmurodova Nilufar","email":"nilufarxayitmurodova0720@gmail.com","online":false,"foundation":13.16,"architecture":null},{"name":"Xolboyeva Nigina","email":"niginaxolboyeva2@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"Xolmurodova Sevara Asqarovna","email":"sevaraasqarovna99@gmail.com","online":false,"foundation":55.0,"architecture":null},{"name":"Xurshidjonova Dilnura","email":"dilnura19m8b@umail.uz","online":true,"foundation":0.0,"architecture":null},{"name":"Xusenova Mavluda Sharifovna","email":"husenovamavluda272@gmail.com","online":false,"foundation":30.0,"architecture":null},{"name":"Yakubova Madina","email":"madinayakubova953@gmail.com","online":false,"foundation":10.0,"architecture":null},{"name":"Yandashova Shahzoda","email":"shahzoda19m8b@umail.uz","online":true,"foundation":0.0,"architecture":null},{"name":"Yarqulova Shaxzoda","email":"mardonovshavkat983@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"Yusupova Nafisa","email":"nafisayusupova019@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"Zabiev Azizbek","email":"azizzabiev721@gmail.com","online":false,"foundation":15.13,"architecture":null},{"name":"Zafarali Zufaraliyev","email":"zufaralievazafarali@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"Zaidkulov Otabek","email":"zoidkulov@gmail.com","online":false,"foundation":63.16,"architecture":null},{"name":"Zakirov Zarruh","email":"zokirovzarruh@gmail.com","online":false,"foundation":76.35,"architecture":74.91},{"name":"Zamirova Subhiyabonu","email":null,"online":false,"foundation":0.0,"architecture":null},{"name":"Zarinayu","email":"Zarinayu12@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"Zayniddinov Eldor","email":"eldorzayniddinov808@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"Zoirova Jasmina","email":null,"online":false,"foundation":0.0,"architecture":null},{"name":"Zokirov Sherbek","email":"sherbekk19m8b@umail.uz","online":true,"foundation":0.0,"architecture":null},{"name":"АБДИСАТТОРОВ САРДОРЖОН РУСТАМ ЎҒЛИ","email":"sardor19m7b@umail.uz","online":true,"foundation":0.0,"architecture":null},{"name":"Абдумаликова Согдиана","email":"sogdianaabdumalikova2@gmail.com","online":false,"foundation":4.74,"architecture":null},{"name":"АЗИМКУЛОВА АЗИЗА АКБАР ҚИЗИ","email":"aziza19m7a@umail.uz","online":true,"foundation":0.0,"architecture":null},{"name":"Аслонова Бегойим","email":"Begoyim19m8b@umail.uz","online":true,"foundation":0.0,"architecture":null},{"name":"АХТАМОВА МУНИСА АҲАД ҚИЗИ","email":"munisa19m7a@umail.uz","online":true,"foundation":0.0,"architecture":null},{"name":"БАБАМУРОДОВ ШОХЖАХОН УТКИР ЎҒЛИ","email":"shohjahon19m7a@umail.uz","online":true,"foundation":0.0,"architecture":null},{"name":"БАХОДИРОВ ХАСАН ҒОЛИБ ЎҒЛИ","email":"xasan19m7b@umail.uz","online":true,"foundation":0.0,"architecture":null},{"name":"БАХРИТДИНОВ АМРИДДИН ОДИЛЖОН ЎҒЛИ","email":"amir19m7b@umail.uz","online":true,"foundation":0.0,"architecture":null},{"name":"БАХТИЁРОВ ЖАХОНГИР ШУХРАТОВИЧ","email":"jahongir19m7a@umail.uz","online":true,"foundation":0.0,"architecture":null},{"name":"Бахтиёрова Малика","email":"malika19m8b@umail.uz","online":true,"foundation":0.0,"architecture":null},{"name":"ГУЛОМОВА ЭЛЕОНОРА ЭЛЁР ҚИЗИ","email":"eleonora19m7a@umail.uz","online":true,"foundation":0.0,"architecture":null},{"name":"ДЖАМАЛОВ ОЗОДБЕК АЛИМАРДАНОВИЧ","email":"ozodbekk19m7a@umail.uz","online":true,"foundation":0.0,"architecture":null},{"name":"ДОНИЕВ ЖАХОНГИР АКМАЛОВИЧ","email":"jjahongirr19m7a@umail.uz","online":true,"foundation":0.0,"architecture":null},{"name":"ЖУРАКУЛОВА ДУРДОНА НОРМУХАММАД ҚИЗИ","email":"durdona19m7b@umail.uz","online":true,"foundation":0.0,"architecture":null},{"name":"ЗИЯДУЛЛАЕВ ШОҲРУХ ШЕРЗОДОВИЧ","email":"shohrux19m7a@umail.uz","online":true,"foundation":0.0,"architecture":null},{"name":"ИСМАТИЛЛАЕВ АЗИМБЕК ЭЛМУРОД УҒЛИ","email":"azim19m7a@umail.uz","online":true,"foundation":0.0,"architecture":null},{"name":"ИСРОИЛОВ ЖАЛОЛИДДИН ЗОКИР ЎҒЛИ","email":"jalol19m7b@umail.uz","online":true,"foundation":0.0,"architecture":null},{"name":"ИСТАМОВ ИКРОМЖОН РУСТАМЖОН ЎҒЛИ","email":"ikrom19m7a@umail.uz","online":true,"foundation":0.0,"architecture":null},{"name":"МУХИТДИНОВ БАХРОНБЕК АЗИЗЖОН ЎҒЛИ","email":"bahron19m7b@umail.uz","online":true,"foundation":0.0,"architecture":null},{"name":"НАРЗУЛЛАЕВА КУМУШ ФАХРИДДИН ҚИЗИ","email":"kumush19m7a@umail.uz","online":true,"foundation":0.0,"architecture":null},{"name":"НЕМАТОВ ЭЛНУРБЕК ИСМАТЖОН ЎҒЛИ","email":"elnurbek19m7a@umail.uz","online":true,"foundation":0.0,"architecture":null},{"name":"НИЗОМОВА ЖАСМИНА ЖАСУР ҚИЗИ","email":"jasmina19m7b@umail.uz","online":true,"foundation":0.0,"architecture":null},{"name":"НОРҚУЛОВ ОҒАБЕК ОДИЛЖОН ЎҒЛИ","email":"ogabek19m7a@umail.uz","online":true,"foundation":0.0,"architecture":null},{"name":"ОЙДУЛЛАЕВА ДИЛСЎЗ УЛУҒБЕК ҚИЗИ","email":"dilsuz19m7b@umail.uz","online":true,"foundation":0.0,"architecture":null},{"name":"РАЖАБОВА МАФТУНА СОАТЖОН ҚИЗИ","email":"maftuna19m7b@umail.uz","online":true,"foundation":0.0,"architecture":null},{"name":"РАХМАТИЛЛОЕВ ОҒАБЕК КАРИМБОЙЕВИЧ","email":"ogabekk19m7a@umail.uz","online":true,"foundation":0.0,"architecture":null},{"name":"ТУХТАПУЛОТОВ АНВАРБЕК АСКАРЖОН ЎҒЛИ","email":"anvar19m7b@umail.uz","online":true,"foundation":0.0,"architecture":null},{"name":"УСМОНОВ АБДУЛАЗИЗ АНВАР ЎҒЛИ","email":"abdulaziz19m7b@umail.uz","online":true,"foundation":0.0,"architecture":null},{"name":"ФАЙЗУЛЛАЕВА СЕВАРА АБДУРАХИМ ҚИЗИ","email":"sevara19m7b@umail.uz","online":true,"foundation":0.0,"architecture":null},{"name":"Фарзона Хатамова","email":"xatamovafarzona@gmail.com","online":false,"foundation":0.0,"architecture":null},{"name":"ХИКМАТИЛЛОЕВ НОРМУХАММАД ХУРШИД ЎҒЛИ","email":"normuhammad19m7b@umail.uz","online":true,"foundation":0.0,"architecture":null},{"name":"ХОШИМОВА ГУЛАСАЛ КОСИМЖОН ҚИЗИ","email":"gulasal19m7a@umail.uz","online":true,"foundation":0.0,"architecture":null},{"name":"ШАВКАТОВ ШАВКАТЖОН ШУХРАТ ЎҒЛИ","email":"shavkat19m7a@umail.uz","online":true,"foundation":0.0,"architecture":null},{"name":"ШАВКАТОВ ШАМШОДБЕК ШЕРМУРАДЖОН ЎҒЛИ","email":"shamshod19m7a@umail.uz","online":true,"foundation":0.0,"architecture":null},{"name":"Шухратова Мадина","email":"madina19m8a@umail.uz","online":true,"foundation":0.0,"architecture":null},{"name":"ҒУЛАМОВ БЕҲРУЗ ЮСУФ УҒЛИ","email":"behruz19m7a@umail.uz","online":true,"foundation":0.0,"architecture":null},{"name":"ҲОШИМОВА ШАХЗОДА НОЗИМЖОН ҚИЗИ","email":"shahzoda19m7a@umail.uz","online":true,"foundation":0.0,"architecture":null}]</script>
+  <script>
+    const ROSTER = JSON.parse(document.getElementById("roster").textContent);
+
+    const COPY = {
+      en: {
+        title: "AWS students",
+        langLabel: "Language",
+        who: "Students",
+        whoAll: "All students",
+        whoOnline: "Online",
+        whoHint: "Online is the current online cohort.",
+        course: "Course",
+        courseAll: "All courses",
+        foundation: "Foundation",
+        architecture: "Architecture",
+        courseHint: "Choosing a course shows only that course.",
+        progress: "Progress",
+        progressAll: "All",
+        finished: "Finished",
+        unfinished: "Unfinished",
+        progressHint: "Finished means a final score of 80% or higher.",
+        search: "Search",
+        searchPlaceholder: "Name or email",
+        sort: "Sort",
+        sortName: "Name",
+        sortScore: "Score",
+        chartTitle: "Progress by course",
+        caption: "These bars count the students in the list.",
+        both: "A person in both courses is counted once in each course.",
+        noStudentsCourse: "No students in this view",
+        none: "Not started",
+        early: "Early",
+        mid: "Midway",
+        done: "Finished",
+        rangeNone: "0%",
+        rangeEarly: "1–39%",
+        rangeMid: "40–79%",
+        rangeDone: "80–100%",
+        noEmail: "No email on file",
+        noGrade: "No grade yet",
+        onlineTag: "Online",
+        finishedTag: "Finished",
+        unfinishedTag: "Unfinished",
+        empty: "No students match. Choose All students to see everyone.",
+        footer: "Grades exported 10 Dec 2026. A course counts as finished at a final score of 80% or higher.",
+        noscript: "This page needs JavaScript to filter the roster.",
+        showing: "Showing",
+        inCourse: "in",
+        whoFinished: "who finished",
+        whoUnfinished: "who have not finished",
+        finishedOf: "finished",
+        unfinishedOf: "unfinished",
+        tableCaption: "Student counts by course and progress",
+        colCourse: "Course",
+        colNone: "Not started",
+        colEarly: "Early, 1 to 39 percent",
+        colMid: "Midway, 40 to 79 percent",
+        colDone: "Finished, 80 to 100 percent"
+      },
+      ru: {
+        title: "Студенты AWS",
+        langLabel: "Язык",
+        who: "Студенты",
+        whoAll: "Все студенты",
+        whoOnline: "Онлайн",
+        whoHint: "Онлайн — это текущая онлайн-группа.",
+        course: "Курс",
+        courseAll: "Все курсы",
+        foundation: "Foundation",
+        architecture: "Architecture",
+        courseHint: "Выбранный курс оставляет на экране только его.",
+        progress: "Прогресс",
+        progressAll: "Все",
+        finished: "Завершили",
+        unfinished: "Не завершили",
+        progressHint: "Завершили — это итоговый балл от 80%.",
+        search: "Поиск",
+        searchPlaceholder: "Имя или почта",
+        sort: "Сортировка",
+        sortName: "По имени",
+        sortScore: "По баллу",
+        chartTitle: "Прогресс по курсам",
+        caption: "Полосы считают студентов из списка выше.",
+        both: "Студент на обоих курсах считается один раз в каждом.",
+        noStudentsCourse: "В этом виде нет студентов",
+        none: "Не начинали",
+        early: "Начало",
+        mid: "Середина",
+        done: "Завершили",
+        rangeNone: "0%",
+        rangeEarly: "1–39%",
+        rangeMid: "40–79%",
+        rangeDone: "80–100%",
+        noEmail: "Почты нет",
+        noGrade: "Оценки ещё нет",
+        onlineTag: "Онлайн",
+        finishedTag: "Завершил",
+        unfinishedTag: "Не завершил",
+        empty: "Никто не подошёл. Нажмите «Все студенты», чтобы увидеть всех.",
+        footer: "Оценки выгружены 10 дек. 2026. Курс считается завершённым при итоговом балле от 80%.",
+        noscript: "Чтобы фильтровать список, нужен JavaScript.",
+        showing: "Показано",
+        inCourse: "курса",
+        whoFinished: "которые завершили",
+        whoUnfinished: "которые не завершили",
+        finishedOf: "завершён",
+        unfinishedOf: "не завершён",
+        tableCaption: "Число студентов по курсу и прогрессу",
+        colCourse: "Курс",
+        colNone: "Не начинали",
+        colEarly: "Начало, от 1 до 39 процентов",
+        colMid: "Середина, от 40 до 79 процентов",
+        colDone: "Завершили, от 80 до 100 процентов"
+      }
+    };
+
+    const BANDS = [
+      { id: "none", key: "none", range: "rangeNone", color: { foundation: "#c5d0dc", architecture: "#ead8cc" } },
+      { id: "early", key: "early", range: "rangeEarly", color: { foundation: "#7fa0c0", architecture: "#e0a888" } },
+      { id: "mid", key: "mid", range: "rangeMid", color: { foundation: "#3e6f99", architecture: "#d4845a" } },
+      { id: "done", key: "done", range: "rangeDone", color: { foundation: "#1f4e79", architecture: "#c4622d" } }
+    ];
+
+    const state = {
+      who: "all",
+      course: "all",
+      progress: "all",
+      sort: "name",
+      query: ""
+    };
+
+    let lang = "en";
+    const summaryEl = document.getElementById("summary");
+    const chartEl = document.getElementById("chart");
+    const tableBody = document.querySelector("#chart-table tbody");
+    const listEl = document.getElementById("list");
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function t(key) {
+      return COPY[lang][key];
+    }
+
+    function ruPlural(count, forms) {
+      const n10 = count % 10;
+      const n100 = count % 100;
+      if (n10 === 1 && n100 !== 11) return forms[0];
+      if (n10 >= 2 && n10 <= 4 && (n100 < 12 || n100 > 14)) return forms[1];
+      return forms[2];
+    }
+
+    function studentPhrase(count, online) {
+      if (lang === "ru") {
+        const word = online
+          ? ruPlural(count, ["онлайн-студент", "онлайн-студента", "онлайн-студентов"])
+          : ruPlural(count, ["студент", "студента", "студентов"]);
+        return count + " " + word;
+      }
+      const noun = count === 1 ? "student" : "students";
+      return online ? count + " online " + noun : count + " " + noun;
+    }
+
+    function initialLang() {
+      try {
+        const saved = localStorage.getItem("aws-stats-lang");
+        if (saved === "en" || saved === "ru") return saved;
+      } catch (error) {
+        /* private mode */
+      }
+      return (navigator.language || "").toLowerCase().startsWith("ru") ? "ru" : "en";
+    }
+
+    function applyChrome() {
+      document.documentElement.lang = lang;
+      document.title = t("title");
+      document.getElementById("title").textContent = t("title");
+      document.getElementById("lang-label").textContent = t("langLabel");
+      document.querySelector("[data-lang='en']").setAttribute("aria-pressed", lang === "en" ? "true" : "false");
+      document.querySelector("[data-lang='ru']").setAttribute("aria-pressed", lang === "ru" ? "true" : "false");
+      document.getElementById("legend-who").textContent = t("who");
+      document.getElementById("hint-who").textContent = t("whoHint");
+      document.getElementById("legend-course").textContent = t("course");
+      document.getElementById("hint-course").textContent = t("courseHint");
+      document.getElementById("legend-progress").textContent = t("progress");
+      document.getElementById("hint-progress").textContent = t("progressHint");
+      document.getElementById("search-label").textContent = t("search");
+      document.getElementById("search").placeholder = t("searchPlaceholder");
+      document.getElementById("legend-sort").textContent = t("sort");
+      document.getElementById("chart-title").textContent = t("chartTitle");
+      document.getElementById("footer").textContent = t("footer");
+      document.getElementById("table-caption").textContent = t("tableCaption");
+      document.getElementById("col-course").textContent = t("colCourse");
+      document.getElementById("col-none").textContent = t("colNone");
+      document.getElementById("col-early").textContent = t("colEarly");
+      document.getElementById("col-mid").textContent = t("colMid");
+      document.getElementById("col-done").textContent = t("colDone");
+      const noscript = document.querySelector(".noscript p");
+      if (noscript) noscript.textContent = t("noscript");
+      const labels = {
+        "who:all": "whoAll",
+        "who:online": "whoOnline",
+        "course:all": "courseAll",
+        "course:foundation": "foundation",
+        "course:architecture": "architecture",
+        "progress:all": "progressAll",
+        "progress:finished": "finished",
+        "progress:unfinished": "unfinished",
+        "sort:name": "sortName",
+        "sort:score": "sortScore"
+      };
+      document.querySelectorAll(".controls button[data-group]").forEach(button => {
+        const key = labels[button.dataset.group + ":" + button.dataset.value];
+        if (key) button.textContent = t(key);
+      });
+    }
+
+    function enrolled(person, course) {
+      if (course === "architecture") return person.architecture !== null;
+      if (person.foundation !== null) return true;
+      return person.online === true && person.architecture === null;
+    }
+
+    function scoreOf(person, course) {
+      if (!enrolled(person, course)) return null;
+      const value = person[course];
+      return value === null ? 0 : value;
+    }
+
+    function pending(person, course) {
+      return course === "foundation" && person.foundation === null && enrolled(person, course);
+    }
+
+    function bandId(score) {
+      if (score <= 0) return "none";
+      if (score < 40) return "early";
+      if (score < 80) return "mid";
+      return "done";
+    }
+
+    function passesWho(person) {
+      return state.who === "all" || person.online === true;
+    }
+
+    function passesCourse(person) {
+      return state.course === "all" || enrolled(person, state.course);
+    }
+
+    function passesProgress(person) {
+      if (state.progress === "all") return true;
+      const courses = (state.course === "all" ? ["foundation", "architecture"] : [state.course])
+        .filter(course => enrolled(person, course));
+      if (courses.length === 0) return false;
+      const finished = courses.map(course => scoreOf(person, course) >= 80);
+      if (state.progress === "finished") return finished.some(Boolean);
+      return finished.every(flag => !flag);
+    }
+
+    function passesSearch(person) {
+      const query = state.query.trim().toLowerCase();
+      if (!query) return true;
+      const email = (person.email || "").toLowerCase();
+      return person.name.toLowerCase().includes(query) || email.includes(query);
+    }
+
+    function population() {
+      return ROSTER.filter(person => passesWho(person) && passesCourse(person) && passesProgress(person) && passesSearch(person));
+    }
+
+    function formatScore(value) {
+      const rounded = Math.round(value * 100) / 100;
+      return String(rounded) + "%";
+    }
+
+    function progressClause(count) {
+      const finished = state.progress === "finished";
+      if (lang === "ru") {
+        if (count % 10 === 1 && count % 100 !== 11) {
+          return finished ? ", который завершил" : ", который не завершил";
+        }
+        return ", " + (finished ? t("whoFinished") : t("whoUnfinished"));
+      }
+      if (finished) return " who finished";
+      return count === 1 ? " who has not finished" : " who have not finished";
+    }
+
+    function resultText(people) {
+      if (people.length === 0) return t("empty");
+      let text = t("showing") + " " + studentPhrase(people.length, state.who === "online");
+      if (state.course === "foundation" || state.course === "architecture") {
+        text += " " + t("inCourse") + " " + t(state.course);
+      }
+      if (state.progress === "finished" || state.progress === "unfinished") {
+        text += progressClause(people.length);
+      }
+      return text + ".";
+    }
+
+    function courseCounts(people, course) {
+      const enrolledPeople = people.filter(person => enrolled(person, course));
+      const counts = { none: 0, early: 0, mid: 0, done: 0 };
+      enrolledPeople.forEach(person => {
+        counts[bandId(scoreOf(person, course))] += 1;
+      });
+      return { total: enrolledPeople.length, counts };
+    }
+
+    function esc(value) {
+      return String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        "\"": "&quot;",
+        "'": "&#39;"
+      })[character]);
+    }
+
+    function renderChart(people) {
+      const courses = state.course === "all" ? ["foundation", "architecture"] : [state.course];
+      chartEl.classList.toggle("one", courses.length === 1);
+      const columns = courses.map(course => {
+        const title = t(course);
+        const stats = courseCounts(people, course);
+        const rows = BANDS.map(band => {
+          const count = stats.counts[band.id];
+          const percent = stats.total === 0 ? 0 : Math.round((count / stats.total) * 100);
+          return { band, count, percent };
+        });
+        return { course, title, stats, rows };
+      });
+
+      chartEl.innerHTML = columns.map(column => `
+        <section class="course" style="--course:${column.course === "foundation" ? "#1f4e79" : "#c4622d"}">
+          <h2>${esc(column.title)}</h2>
+          <p class="course-count">${column.stats.total === 0 ? esc(t("noStudentsCourse")) : esc(studentPhrase(column.stats.total, false))}</p>
+          <div class="bands">
+            ${column.rows.map(row => `
+              <div class="band">
+                <span class="band-name">${esc(t(row.band.key))}<small>${esc(t(row.band.range))}</small></span>
+                <span class="track">
+                  <svg class="bar" viewBox="0 0 100 36" preserveAspectRatio="none" aria-hidden="true">
+                    <rect data-ratio="${column.stats.total === 0 ? 0 : row.count / column.stats.total}" x="0" y="0" width="100" height="36" fill="${row.band.color[column.course]}"></rect>
+                  </svg>
+                </span>
+                <span class="band-stat"><b>${row.count}</b><small>${row.percent}%</small></span>
+              </div>
+            `).join("")}
+          </div>
+        </section>
+      `).join("");
+
+      const rects = chartEl.querySelectorAll("rect");
+      const apply = () => {
+        rects.forEach(rect => {
+          rect.style.transform = "scaleX(" + rect.dataset.ratio + ")";
+        });
+      };
+      if (reduceMotion) apply();
+      else requestAnimationFrame(apply);
+
+      tableBody.innerHTML = columns.map(column => `
+        <tr>
+          <th scope="row">${esc(column.title)}</th>
+          ${BANDS.map(band => `<td>${column.stats.counts[band.id]}</td>`).join("")}
+        </tr>
+      `).join("");
+
+      const caption = document.getElementById("caption");
+      caption.textContent = state.course === "all" ? t("caption") + " " + t("both") : t("caption");
+    }
+
+    function sortPeople(people) {
+      const copy = people.slice();
+      const byName = (a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" });
+      if (state.sort === "name") {
+        copy.sort(byName);
+        return copy;
+      }
+      const rank = person => {
+        if (state.course === "foundation" || state.course === "architecture") {
+          return enrolled(person, state.course) ? scoreOf(person, state.course) : -1;
+        }
+        const scores = ["foundation", "architecture"]
+          .filter(course => enrolled(person, course))
+          .map(course => scoreOf(person, course));
+        return scores.length ? Math.max.apply(null, scores) : -1;
+      };
+      copy.sort((a, b) => rank(b) - rank(a) || byName(a, b));
+      return copy;
+    }
+
+    function scoreLine(person, course) {
+      if (!enrolled(person, course)) return "";
+      const title = t(course);
+      if (pending(person, course)) {
+        return `<p><span class="word">${esc(title)}</span> <strong class="open ${course}">${esc(t("noGrade"))}</strong></p>`;
+      }
+      const score = person[course];
+      const klass = score >= 80 ? "done" : "open";
+      return `<p><span class="word">${esc(title)}</span> <strong class="${klass} ${course}">${formatScore(score)}</strong></p>`;
+    }
+
+    function tagsFor(person) {
+      const tags = [];
+      if (person.online) tags.push(["online", t("onlineTag")]);
+      const courses = ["foundation", "architecture"].filter(course => enrolled(person, course));
+      courses.forEach(course => tags.push([course, t(course)]));
+      const finished = courses.filter(course => scoreOf(person, course) >= 80);
+      if (courses.length <= 1 || finished.length === 0 || finished.length === courses.length) {
+        tags.push([finished.length ? "finished" : "unfinished", finished.length ? t("finishedTag") : t("unfinishedTag")]);
+      } else {
+        courses.forEach(course => {
+          const did = scoreOf(person, course) >= 80;
+          tags.push([did ? "finished" : "unfinished", t(course) + " " + t(did ? "finishedOf" : "unfinishedOf")]);
+        });
+      }
+      return tags;
+    }
+
+    function renderList(people) {
+      const shown = sortPeople(people);
+      summaryEl.textContent = resultText(shown);
+      if (shown.length === 0) {
+        listEl.innerHTML = `<li class="empty">${esc(t("empty"))}</li>`;
+        return;
+      }
+      listEl.innerHTML = shown.map(person => {
+        const email = person.email
+          ? `<a class="email" href="mailto:${esc(person.email)}">${esc(person.email)}</a>`
+          : `<p class="email">${esc(t("noEmail"))}</p>`;
+        const tags = tagsFor(person).map(([kind, label]) => `<span class="tag ${kind}">${esc(label)}</span>`).join("");
+        return `<li class="student">
+          <div><p class="name">${esc(person.name)}</p>${email}</div>
+          <div class="scores">${scoreLine(person, "foundation")}${scoreLine(person, "architecture")}</div>
+          <div class="tags">${tags}</div>
+        </li>`;
+      }).join("");
+    }
+
+    function render() {
+      applyChrome();
+      const people = population();
+      renderList(people);
+      renderChart(people);
+    }
+
+    document.querySelector(".controls").addEventListener("click", event => {
+      const button = event.target.closest("button[data-group]");
+      if (!button) return;
+      state[button.dataset.group] = button.dataset.value;
+      button.parentElement.querySelectorAll("button").forEach(item => {
+        item.setAttribute("aria-pressed", item === button ? "true" : "false");
+      });
+      render();
+    });
+
+    document.querySelector(".lang").addEventListener("click", event => {
+      const button = event.target.closest("button[data-lang]");
+      if (!button || button.dataset.lang === lang) return;
+      lang = button.dataset.lang;
+      try {
+        localStorage.setItem("aws-stats-lang", lang);
+      } catch (error) {
+        /* private mode */
+      }
+      render();
+    });
+
+    document.getElementById("search").addEventListener("input", event => {
+      state.query = event.target.value;
+      render();
+    });
+
+    lang = initialLang();
+    render();
+  </script>
+</body>
+
+</html>

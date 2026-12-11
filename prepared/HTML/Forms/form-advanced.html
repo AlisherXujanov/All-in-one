@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+</head>
+
+<body style="background-color: #111; color:snow;">
+
+  <div style="color:skyblue;">
+    <h1>Login</h1>
+  </div>
+
+  <p style="color: #bbb;">
+    <em><small>
+        Keep it simple: public profile first, then contact, then security. Everything fits without layout CSS.
+      </small></em>
+  </p>
+
+  <form>
+    <table width="100%" cellpadding="10" cellspacing="0">
+      <tr valign="top">
+        <td width="38%">
+          <fieldset>
+            <legend style="color:skyblue;"><strong>Step 1 — Profile</strong></legend>
+
+            <fieldset>
+              <legend style="color:#bbb;"><small>Public</small></legend>
+              <table cellpadding="6" cellspacing="0">
+                <tr>
+                  <th align="left" style="color:tomato;"><label for="username">Username</label></th>
+                  <td><input id="username" name="username" type="text" placeholder="Username" minlength="2"
+                      autocomplete="username" required></td>
+                </tr>
+                <tr>
+                  <th align="left" style="color:tomato;"><label for="bio">Bio</label></th>
+                  <td><textarea id="bio" name="bio" placeholder="Tell us about you" cols="22" rows="3"></textarea></td>
+                </tr>
+                <tr>
+                  <th align="left" style="color:tomato;"><label for="website">Website</label></th>
+                  <td><input id="website" name="website" type="url" placeholder="https://..." autocomplete="url"></td>
+                </tr>
+                <tr>
+                  <th align="left" style="color:tomato;"><label for="role">Role</label></th>
+                  <td>
+                    <input id="role" name="role" list="roles" placeholder="Pick or type…">
+                    <datalist id="roles">
+                      <option value="Student"></option>
+                      <option value="Developer"></option>
+                      <option value="Designer"></option>
+                      <option value="Founder"></option>
+                      <option value="Other"></option>
+                    </datalist>
+                  </td>
+                </tr>
+              </table>
+            </fieldset>
+
+            <fieldset>
+              <legend style="color:#bbb;"><small>Theme</small></legend>
+              <table cellpadding="6" cellspacing="0">
+                <tr>
+                  <th align="left" style="color:tomato;"><label for="accent">Accent color</label></th>
+                  <td><input id="accent" name="accent" type="color" value="#00bfff"></td>
+                </tr>
+              </table>
+            </fieldset>
+          </fieldset>
+        </td>
+
+        <td width="38%">
+          <fieldset>
+            <legend style="color:skyblue;"><strong>Step 2 — Details</strong></legend>
+
+            <fieldset>
+              <legend style="color:#bbb;"><small>Contact</small></legend>
+              <table cellpadding="6" cellspacing="0">
+                <tr>
+                  <th align="left" style="color:tomato;"><label for="email">Email</label></th>
+                  <td><input id="email" name="email" type="email" placeholder="Email" minlength="5"
+                      autocomplete="email" required></td>
+                </tr>
+                <tr>
+                  <th align="left" style="color:tomato;"><label for="phone">Phone</label></th>
+                  <td><input id="phone" name="phone" type="tel" placeholder="+998 90 123 45 67" autocomplete="tel"></td>
+                </tr>
+                <tr>
+                  <th align="left" style="color:tomato;"><label for="country">Country</label></th>
+                  <td>
+                    <select id="country" name="country" required>
+                      <option value="" selected disabled>Choose…</option>
+                      <optgroup label="Central Asia">
+                        <option value="uz">Uzbekistan</option>
+                        <option value="kz">Kazakhstan</option>
+                        <option value="kg">Kyrgyzstan</option>
+                        <option value="tj">Tajikistan</option>
+                        <option value="tm">Turkmenistan</option>
+                      </optgroup>
+                      <optgroup label="Elsewhere">
+                        <option value="other">Other</option>
+                      </optgroup>
+                    </select>
+                  </td>
+                </tr>
+                <tr>
+                  <th align="left" style="color:tomato;"><label for="dob">Birth date</label></th>
+                  <td><input id="dob" name="dob" type="date" required></td>
+                </tr>
+                <tr>
+                  <th align="left" style="color:tomato;"><label for="timezone">Timezone</label></th>
+                  <td>
+                    <select id="timezone" name="timezone">
+                      <option value="UTC+05:00" selected>UTC+05:00 (Tashkent)</option>
+                      <option value="UTC+06:00">UTC+06:00</option>
+                      <option value="UTC+03:00">UTC+03:00</option>
+                      <option value="UTC+00:00">UTC+00:00</option>
+                    </select>
+                  </td>
+                </tr>
+              </table>
+            </fieldset>
+
+            <fieldset>
+              <legend style="color:#bbb;"><small>Preferences</small></legend>
+              <table cellpadding="6" cellspacing="0">
+                <tr>
+                  <th align="left" style="color:tomato;">Gender</th>
+                  <td>
+                    <label><input type="radio" name="gender" value="male" checked> Male</label>
+                    <br>
+                    <label><input type="radio" name="gender" value="female"> Female</label>
+                    <br>
+                    <label><input type="radio" name="gender" value="other"> Other</label>
+                  </td>
+                </tr>
+                <tr>
+                  <th align="left" style="color:tomato;">Updates</th>
+                  <td>
+                    <label><input type="checkbox" name="newsletter" value="yes" checked> Email me product updates</label>
+                  </td>
+                </tr>
+                <tr>
+                  <th align="left" style="color:tomato;">Contact via</th>
+                  <td>
+                    <label><input type="radio" name="contact_via" value="email" checked> Email</label>
+                    <br>
+                    <label><input type="radio" name="contact_via" value="sms"> SMS</label>
+                  </td>
+                </tr>
+              </table>
+            </fieldset>
+          </fieldset>
+        </td>
+
+        <td width="24%">
+          <fieldset>
+            <legend style="color:skyblue;"><strong>Step 3 — Review</strong></legend>
+
+            <fieldset>
+              <legend style="color:#bbb;"><small>Account summary</small></legend>
+              <table cellpadding="6" cellspacing="0">
+                <tr>
+                  <th align="left" style="color:tomato;"><small>Public</small></th>
+                  <td><small>Username, Bio, Website, Role</small></td>
+                </tr>
+                <tr>
+                  <th align="left" style="color:tomato;"><small>Private</small></th>
+                  <td><small>Email, Phone, Country, Birth date</small></td>
+                </tr>
+                <tr>
+                  <th align="left" style="color:tomato;"><small>Prefs</small></th>
+                  <td><small>Gender, Updates, Contact via</small></td>
+                </tr>
+              </table>
+            </fieldset>
+
+            <fieldset>
+              <legend style="color:#bbb;"><small>Security</small></legend>
+              <table cellpadding="6" cellspacing="0">
+                <tr>
+                  <th align="left" style="color:tomato;"><label for="pass">Password</label></th>
+                  <td><input id="pass" name="password" type="password" placeholder="Password" minlength="8"
+                      autocomplete="new-password" required></td>
+                </tr>
+                <tr>
+                  <th align="left" style="color:tomato;"><label for="pass2">Confirm</label></th>
+                  <td><input id="pass2" name="password_confirm" type="password" placeholder="Confirm" minlength="8"
+                      autocomplete="new-password" required></td>
+                </tr>
+                <tr>
+                  <th align="left" style="color:tomato;">Rules</th>
+                  <td><small style="color:#bbb;">Use 8+ chars. Don’t reuse old passwords.</small></td>
+                </tr>
+              </table>
+            </fieldset>
+
+            <details>
+              <summary style="color:skyblue;"><small>Quick checklist</small></summary>
+              <small style="color:#bbb;">
+                - Username is easy to read<br>
+                - Email is correct (verification goes there)<br>
+                - Passwords match<br>
+                - Terms accepted
+              </small>
+            </details>
+
+            <fieldset>
+              <legend style="color:#bbb;"><small>Finish</small></legend>
+              <table cellpadding="6" cellspacing="0">
+                <tr>
+                  <td colspan="2">
+                    <label><input type="checkbox" name="terms" value="yes" required> I accept the terms</label>
+                  </td>
+                </tr>
+              </table>
+            </fieldset>
+          </fieldset>
+        </td>
+      </tr>
+
+      <tr>
+        <td colspan="3" align="right">
+          <button style="background-color: black; color:yellowgreen" type="reset">Reset</button>
+          <button style="background-color: green; color:snow" type="submit">Submit</button>
+        </td>
+      </tr>
+    </table>
+  </form>
+
+</body>
+
+</html>
