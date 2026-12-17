@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Online students</title>
+  <style>
+    :root {
+      --sheet: #eef2f4;
+      --ink: #1a2332;
+      --muted: #3e4a59;
+      --line: #d5dce3;
+      --paper: #ffffff;
+      --foundation: #1f4e79;
+      --focus: #1f4e79;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      background: var(--sheet);
+      color: var(--ink);
+      font-family: "Segoe UI", Candara, sans-serif;
+      font-size: 16px;
+      line-height: 1.45;
+    }
+
+    .page {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 32px 20px 56px;
+      padding-left: max(20px, env(safe-area-inset-left));
+      padding-right: max(20px, env(safe-area-inset-right));
+    }
+
+    h1,
+    h2 {
+      font-family: Candara, "Segoe UI", sans-serif;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(32px, 5vw, 48px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+    }
+
+    .top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px 20px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px 28px;
+      align-items: flex-end;
+      margin-top: 22px;
+    }
+
+    .control {
+      min-width: 0;
+      max-width: 100%;
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+
+    .control legend {
+      display: block;
+      margin-bottom: 6px;
+      padding: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .hint {
+      margin: 8px 0 0;
+      max-width: 36rem;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .segments {
+      display: flex;
+    }
+
+    .segments button,
+    .download {
+      min-height: 44px;
+      padding: 0 16px;
+      border: 1px solid #c5ced6;
+      background: var(--paper);
+      color: var(--ink);
+      font: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .segments button {
+      margin: 0 0 0 -1px;
+    }
+
+    .segments button:first-child {
+      margin-left: 0;
+    }
+
+    .segments button[aria-pressed="true"],
+    .download {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #fff;
+      position: relative;
+      z-index: 1;
+    }
+
+    .segments button:focus-visible,
+    .download:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .result {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px 16px;
+      margin-top: 28px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .table-wrap {
+      margin-top: 12px;
+      overflow-x: auto;
+      background: var(--paper);
+      border: 1px solid var(--line);
+    }
+
+    table {
+      width: 100%;
+      min-width: 640px;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      background: var(--paper);
+      font-weight: 600;
+    }
+
+    td a {
+      color: var(--muted);
+      overflow-wrap: anywhere;
+    }
+
+    .status-started {
+      color: var(--foundation);
+      font-weight: 600;
+    }
+
+    footer {
+      margin-top: 36px;
+      max-width: 40rem;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-width: 800px) {
+      .page {
+        padding: 20px 16px 40px;
+      }
+
+      .top {
+        align-items: flex-start;
+      }
+
+      .control,
+      .segments,
+      .segments button {
+        width: 100%;
+      }
+
+      .segments {
+        flex-direction: column;
+      }
+
+      .segments button {
+        margin: -1px 0 0;
+      }
+
+      .segments button:first-child {
+        margin-top: 0;
+      }
+
+      .lang,
+      .lang .segments,
+      .lang .segments button {
+        width: auto;
+      }
+
+      .lang .segments {
+        flex-direction: row;
+      }
+
+      .lang .segments button {
+        margin: 0 0 0 -1px;
+      }
+
+      .lang .segments button:first-child {
+        margin: 0;
+      }
+
+      h2 {
+        font-size: 24px;
+      }
+
+      .download {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="page">
+    <header class="top">
+      <div>
+        <h1 id="title">Online students</h1>
+      </div>
+      <div class="lang">
+        <span class="sr-only" id="lang-label">Language</span>
+        <div class="segments" role="group" aria-labelledby="lang-label">
+          <button type="button" data-lang="en" aria-pressed="true">English</button>
+          <button type="button" data-lang="ru" aria-pressed="false">Русский</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="controls">
+      <fieldset class="control">
+        <legend id="legend-filter">Progress</legend>
+        <div class="segments" role="group" aria-labelledby="legend-filter">
+          <button type="button" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" data-filter="started" aria-pressed="false">Started</button>
+          <button type="button" data-filter="not" aria-pressed="false">Not started</button>
+        </div>
+        <p class="hint" id="hint-filter">Started means a Foundation score above 0%. Not started includes 0% and no grade
+          yet.</p>
+      </fieldset>
+    </div>
+
+    <div class="result">
+      <h2 id="summary" aria-live="polite"></h2>
+      <button type="button" class="download" id="download">Download</button>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th id="col-name" scope="col">Name</th>
+            <th id="col-email" scope="col">Email</th>
+            <th id="col-score" scope="col">Foundation</th>
+            <th id="col-status" scope="col">Status</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+
+    <footer id="footer">Online cohort only. Grades exported 17 Dec 2026. Started means a Foundation score above 0%.
+    </footer>
+  </main>
+
+  <script id="roster"
+    type="application/json">[{"name":"Abdumajitova Hilola Abdulla qizi","email":"abdumajitovahilola54@gmail.com","foundation":null},{"name":"Aslonov Asilbek Alisher o‘g‘li","email":"aslonovasilbek658@gmail.com","foundation":null},{"name":"Asqarov Xalil","email":"xalil19m8b@umail.uz","foundation":77.59},{"name":"Axatova Nafisa Dilshod qizi","email":"axatovanafisa92@gmail.com","foundation":null},{"name":"Axmedov Namozbek Nusrat o‘g‘li","email":"axmedovnamoz726@gmail.com","foundation":null},{"name":"Baxronova Madina Shermatillo qizi","email":"bahronvshuxratbek@gmail.com","foundation":null},{"name":"Baxronova Marjona Nasillo qizi","email":"baxronova2103@gmail.com","foundation":null},{"name":"Baxtiyorov Asilbek Imom o‘g‘li","email":"asilbekbextiyorov7@gmail.com","foundation":null},{"name":"Baxtiyorova Sabrina Temur qizi","email":"rgulizara@gmail.com","foundation":null},{"name":"Bobosherova Shaydo Baxrom qizi","email":"shaydobobosherova634@gmail.com","foundation":null},{"name":"Botirova Jasmina Gofurovna","email":"jasminabotirova25@gmail.com","foundation":null},{"name":"Esanova Setora Azim qizi","email":"esanovasitora471@gmail.com","foundation":null},{"name":"Farmonova Jasmina","email":"jjasmina19m8a@umail.uz","foundation":5.26},{"name":"Gaybullayeva Gulsevar","email":"gulsevar19m8a@umail.uz","foundation":5.26},{"name":"Gulomova Nozanin Asliddin qizi","email":"gulomovanozanin5@gmail.com","foundation":null},{"name":"G‘aybullayeva Zebo Husniddin qizi","email":"zebo4138@gmail.com","foundation":null},{"name":"Hamraqulova Jasmina Sherzod qizi","email":"jasminahamroqulova8@gmail.com","foundation":null},{"name":"Ibadillayeva Charosxon","email":"charos19m8a@umail.uz","foundation":21.05},{"name":"Ismoilova Gulshoda","email":"gulshoda19m8a@umail.uz","foundation":55.79},{"name":"Jumaboyeva Charos Shaxriddin qizi","email":"charoshaxriddinvna@gmail.com","foundation":null},{"name":"Keldiyarova Kumushxon Rustamovna","email":"redni393929@gmail.com","foundation":null},{"name":"Keldiyorov Oybek","email":"oybek19m7a@umail.uz","foundation":0.0},{"name":"Mamarasulova Sabina","email":"sabina19m8a@umail.uz","foundation":5.26},{"name":"Mardiyev Asadbek Alisher o‘g‘li","email":"amardiyev728@gmail.com","foundation":null},{"name":"Mavlonov Amirbek","email":"maxmudovanilufar019@gmail.com","foundation":0.0},{"name":"Mavlonov Bexruz","email":"nilufarmaxmudova155@gmail.com","foundation":19.21},{"name":"Mavlonov Feruzjon","email":"feruzmavlonov19m8a@umail.uz","foundation":0.0},{"name":"Maxmudova Muhlisa Olimjon qizi","email":"muxlisam.pkadjs@gmail.com","foundation":null},{"name":"Maxmudova Nilufar","email":"nilufarmaxmudova122@gmail.com","foundation":2.11},{"name":"Mirtoshev Diyorbek Rahmatilla o‘g‘li","email":"mittashevdiyorbek@gmail.com","foundation":null},{"name":"Muradova Maxliyo Baxtiyor qizi","email":"1.mmahliyo5477@gmail.com","foundation":null},{"name":"MUSTAFOYEVA OYDINOY BAXODIR QIZI","email":"oydin19m7b@umail.uz","foundation":0.0},{"name":"Muxammadova Rayxona Rustam qizi","email":"rayxonamuxammadova025@gmail.com","foundation":null},{"name":"Norkulov Shaxriyorjon","email":"shaxriyor19m8a@umail.uz","foundation":null},{"name":"Norqulov Elbek","email":"elbek19m6a@umail.uz","foundation":39.47},{"name":"Norqulova Nastarinbegim","email":"nastarin19m8b@umail.uz","foundation":5.26},{"name":"Nosirova Shabnam Vohidjon qizi","email":"shabnamnosirova74@gmail.com","foundation":null},{"name":"Nozimova Marjona","email":"marjona19m8a@umail.uz","foundation":5.26},{"name":"Nurilloyeva E’zoza","email":"ezozaaa19m8b@umail.uz","foundation":5.26},{"name":"Omonov Javlonbek","email":"Javlon19m8b@umail.uz","foundation":5.26},{"name":"O‘roqova Xanifa Toshbo‘ri qizi","email":"o‘roqovaxanifa@gmail.com","foundation":null},{"name":"Pardayev Asadbek Azizjonovich","email":"aziz071617@gmail.com","foundation":null},{"name":"Qohorova Jasmina","email":"jasmina19m8a@umail.uz","foundation":5.26},{"name":"Raximov Saidbek Axmadilloyevich","email":"rarelexa1234@gmail.com","foundation":null},{"name":"Rustamov Sanjarbek Nemat o‘g‘li","email":"sanjarbekrustamovvv737@gmail.com","foundation":null},{"name":"Saidova Parizoda","email":"parizoda19m8b@umail.uz","foundation":5.26},{"name":"Salimova Dilshoda","email":"dilshoda19m8b@umail.uz","foundation":5.26},{"name":"samadov Amirxon","email":"amirxon19m6a@umail.uz","foundation":0.0},{"name":"Saydullayev Shamshodbek Baxtiyorovich","email":"ultracharch@gmail.com","foundation":null},{"name":"shamsiddinova Parizoda","email":"parizoda19m7a@umail.uz","foundation":5.26},{"name":"Sharifova Ra’no","email":"rano19m8b@umail.uz","foundation":5.26},{"name":"Sharopova Asalxon Shokir qizi","email":"asalsharopova11@gmail.com","foundation":null},{"name":"shavkatov Shavkat","email":"shavkat19m6a@umail.uz","foundation":0.0},{"name":"Shodiyev Sherali","email":"sherali19m8a@umail.uz","foundation":30.53},{"name":"Toirov Zokirjon To‘rayevich","email":"uzbleonba@gmail.com","foundation":null},{"name":"Toshboyev Islom","email":"islom19m6a@umail.uz","foundation":4.74},{"name":"Turaqulov Bexruz","email":"behruz19m8b@umail.uz","foundation":5.26},{"name":"Xaitmurotova Diyora Dilmurod qizi","email":"diyoraxaitmurotova@gmail.com","foundation":null},{"name":"Xurshidjonova Dilnura","email":"dilnura19m8b@umail.uz","foundation":5.26},{"name":"Yandashova Shahzoda","email":"shahzoda19m8b@umail.uz","foundation":0.0},{"name":"Zokirov Sherbek","email":"sherbekk19m8b@umail.uz","foundation":5.26},{"name":"АБДИСАТТОРОВ САРДОРЖОН РУСТАМ ЎҒЛИ","email":"sardor19m7b@umail.uz","foundation":5.26},{"name":"АЗИМКУЛОВА АЗИЗА АКБАР ҚИЗИ","email":"aziza19m7a@umail.uz","foundation":5.26},{"name":"Аслонова Бегойим","email":"Begoyim19m8b@umail.uz","foundation":0.0},{"name":"АХТАМОВА МУНИСА АҲАД ҚИЗИ","email":"munisa19m7a@umail.uz","foundation":5.26},{"name":"БАБАМУРОДОВ ШОХЖАХОН УТКИР ЎҒЛИ","email":"shohjahon19m7a@umail.uz","foundation":5.26},{"name":"БАХОДИРОВ ХАСАН ҒОЛИБ ЎҒЛИ","email":"xasan19m7b@umail.uz","foundation":5.26},{"name":"БАХРИТДИНОВ АМРИДДИН ОДИЛЖОН ЎҒЛИ","email":"amir19m7b@umail.uz","foundation":5.26},{"name":"БАХТИЁРОВ ЖАХОНГИР ШУХРАТОВИЧ","email":"jahongir19m7a@umail.uz","foundation":5.26},{"name":"Бахтиёрова Малика","email":"malika19m8b@umail.uz","foundation":0.0},{"name":"ГУЛОМОВА ЭЛЕОНОРА ЭЛЁР ҚИЗИ","email":"eleonora19m7a@umail.uz","foundation":0.0},{"name":"ДЖАМАЛОВ ОЗОДБЕК АЛИМАРДАНОВИЧ","email":"ozodbekk19m7a@umail.uz","foundation":0.0},{"name":"ДОНИЕВ ЖАХОНГИР АКМАЛОВИЧ","email":"jjahongirr19m7a@umail.uz","foundation":0.0},{"name":"ЖУРАКУЛОВА ДУРДОНА НОРМУХАММАД ҚИЗИ","email":"durdona19m7b@umail.uz","foundation":5.26},{"name":"ЗИЯДУЛЛАЕВ ШОҲРУХ ШЕРЗОДОВИЧ","email":"shohrux19m7a@umail.uz","foundation":0.0},{"name":"ИСМАТИЛЛАЕВ АЗИМБЕК ЭЛМУРОД УҒЛИ","email":"azim19m7a@umail.uz","foundation":5.26},{"name":"ИСРОИЛОВ ЖАЛОЛИДДИН ЗОКИР ЎҒЛИ","email":"jalol19m7b@umail.uz","foundation":20.0},{"name":"ИСТАМОВ ИКРОМЖОН РУСТАМЖОН ЎҒЛИ","email":"ikrom19m7a@umail.uz","foundation":5.26},{"name":"МУХИТДИНОВ БАХРОНБЕК АЗИЗЖОН ЎҒЛИ","email":"bahron19m7b@umail.uz","foundation":5.26},{"name":"НАРЗУЛЛАЕВА КУМУШ ФАХРИДДИН ҚИЗИ","email":"kumush19m7a@umail.uz","foundation":5.26},{"name":"НЕМАТОВ ЭЛНУРБЕК ИСМАТЖОН ЎҒЛИ","email":"elnurbek19m7a@umail.uz","foundation":5.26},{"name":"НИЗОМОВА ЖАСМИНА ЖАСУР ҚИЗИ","email":"jasmina19m7b@umail.uz","foundation":5.26},{"name":"НОРҚУЛОВ ОҒАБЕК ОДИЛЖОН ЎҒЛИ","email":"ogabek19m7a@umail.uz","foundation":0.0},{"name":"ОЙДУЛЛАЕВА ДИЛСЎЗ УЛУҒБЕК ҚИЗИ","email":"dilsuz19m7b@umail.uz","foundation":5.26},{"name":"РАЖАБОВА МАФТУНА СОАТЖОН ҚИЗИ","email":"maftuna19m7b@umail.uz","foundation":25.79},{"name":"РАХМАТИЛЛОЕВ ОҒАБЕК КАРИМБОЙЕВИЧ","email":"ogabekk19m7a@umail.uz","foundation":0.0},{"name":"ТУХТАПУЛОТОВ АНВАРБЕК АСКАРЖОН ЎҒЛИ","email":"anvar19m7b@umail.uz","foundation":0.0},{"name":"УСМОНОВ АБДУЛАЗИЗ АНВАР ЎҒЛИ","email":"abdulaziz19m7b@umail.uz","foundation":5.26},{"name":"ФАЙЗУЛЛАЕВА СЕВАРА АБДУРАХИМ ҚИЗИ","email":"sevara19m7b@umail.uz","foundation":15.0},{"name":"ХИКМАТИЛЛОЕВ НОРМУХАММАД ХУРШИД ЎҒЛИ","email":"normuhammad19m7b@umail.uz","foundation":5.26},{"name":"ХОШИМОВА ГУЛАСАЛ КОСИМЖОН ҚИЗИ","email":"gulasal19m7a@umail.uz","foundation":5.26},{"name":"ШАВКАТОВ ШАВКАТЖОН ШУХРАТ ЎҒЛИ","email":"shavkat19m7a@umail.uz","foundation":0.0},{"name":"ШАВКАТОВ ШАМШОДБЕК ШЕРМУРАДЖОН ЎҒЛИ","email":"shamshod19m7a@umail.uz","foundation":0.0},{"name":"Шухратова Мадина","email":"madina19m8a@umail.uz","foundation":0.0},{"name":"ҒУЛАМОВ БЕҲРУЗ ЮСУФ УҒЛИ","email":"behruz19m7a@umail.uz","foundation":0.0},{"name":"ҲОШИМОВА ШАХЗОДА НОЗИМЖОН ҚИЗИ","email":"shahzoda19m7a@umail.uz","foundation":0.0}]</script>
+  <script>
+    const ROSTER = JSON.parse(document.getElementById("roster").textContent);
+
+    const COPY = {
+      en: {
+        title: "Online students",
+        langLabel: "Language",
+        filter: "Progress",
+        all: "All",
+        started: "Started",
+        notStarted: "Not started",
+        hint: "Started means a Foundation score above 0%. Not started includes 0% and no grade yet.",
+        download: "Download",
+        colName: "Name",
+        colEmail: "Email",
+        colScore: "Foundation",
+        colStatus: "Status",
+        noGrade: "No grade yet",
+        showing: "Showing",
+        whoStarted: "who have started",
+        whoNot: "who have not started",
+        whoStartedOne: "who has started",
+        whoNotOne: "who has not started",
+        footer: "Online cohort only. Grades exported 17 Dec 2026. Started means a Foundation score above 0%."
+      },
+      ru: {
+        title: "Онлайн-студенты",
+        langLabel: "Язык",
+        filter: "Прогресс",
+        all: "Все",
+        started: "Начали",
+        notStarted: "Не начали",
+        hint: "Начали — это балл Foundation выше 0%. Не начали — это 0% или оценки ещё нет.",
+        download: "Скачать",
+        colName: "Имя",
+        colEmail: "Почта",
+        colScore: "Foundation",
+        colStatus: "Статус",
+        noGrade: "Оценки ещё нет",
+        showing: "Показано",
+        whoStarted: "которые начали",
+        whoNot: "которые не начали",
+        whoStartedOne: "который начал",
+        whoNotOne: "который не начал",
+        footer: "Только онлайн-группа. Оценки выгружены 17 дек. 2026. Начали — это балл Foundation выше 0%."
+      }
+    };
+
+    const state = { filter: "all" };
+    let lang = "en";
+
+    function t(key) { return COPY[lang][key]; }
+
+    function ruPlural(count, forms) {
+      const n10 = count % 10;
+      const n100 = count % 100;
+      if (n10 === 1 && n100 !== 11) return forms[0];
+      if (n10 >= 2 && n10 <= 4 && (n100 < 12 || n100 > 14)) return forms[1];
+      return forms[2];
+    }
+
+    function studentWord(count) {
+      if (lang === "ru") return count + " " + ruPlural(count, ["студент", "студента", "студентов"]);
+      return count + " " + (count === 1 ? "student" : "students");
+    }
+
+    function started(person) {
+      return person.foundation !== null && person.foundation > 0;
+    }
+
+    function visible() {
+      return ROSTER.filter(person => {
+        if (state.filter === "started") return started(person);
+        if (state.filter === "not") return !started(person);
+        return true;
+      }).slice().sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
+    }
+
+    function scoreText(person) {
+      if (person.foundation === null) return t("noGrade");
+      const rounded = Math.round(person.foundation * 100) / 100;
+      return String(rounded) + "%";
+    }
+
+    function statusText(person) {
+      return started(person) ? t("started") : t("notStarted");
+    }
+
+    function resultText(people) {
+      let text = t("showing") + " " + studentWord(people.length);
+      if (state.filter === "started") {
+        text += lang === "ru" ? ", " : " ";
+        text += people.length === 1 ? t("whoStartedOne") : t("whoStarted");
+      }
+      if (state.filter === "not") {
+        text += lang === "ru" ? ", " : " ";
+        text += people.length === 1 ? t("whoNotOne") : t("whoNot");
+      }
+      return text + ".";
+    }
+
+    function initialLang() {
+      try {
+        const saved = localStorage.getItem("aws-stats-lang");
+        if (saved === "en" || saved === "ru") return saved;
+      } catch (error) { /* private mode */ }
+      return (navigator.language || "").toLowerCase().startsWith("ru") ? "ru" : "en";
+    }
+
+    function applyChrome() {
+      document.documentElement.lang = lang;
+      document.title = t("title");
+      document.getElementById("title").textContent = t("title");
+      document.getElementById("lang-label").textContent = t("langLabel");
+      document.querySelector("[data-lang='en']").setAttribute("aria-pressed", lang === "en" ? "true" : "false");
+      document.querySelector("[data-lang='ru']").setAttribute("aria-pressed", lang === "ru" ? "true" : "false");
+      document.getElementById("legend-filter").textContent = t("filter");
+      document.getElementById("hint-filter").textContent = t("hint");
+      document.getElementById("download").textContent = t("download");
+      document.getElementById("footer").textContent = t("footer");
+      document.getElementById("col-name").textContent = t("colName");
+      document.getElementById("col-email").textContent = t("colEmail");
+      document.getElementById("col-score").textContent = t("colScore");
+      document.getElementById("col-status").textContent = t("colStatus");
+      document.querySelector("[data-filter='all']").textContent = t("all");
+      document.querySelector("[data-filter='started']").textContent = t("started");
+      document.querySelector("[data-filter='not']").textContent = t("notStarted");
+    }
+
+    function esc(value) {
+      return String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+      })[character]);
+    }
+
+    function render() {
+      applyChrome();
+      const people = visible();
+      document.getElementById("summary").textContent = resultText(people);
+      document.getElementById("rows").innerHTML = people.map(person => `
+        <tr>
+          <th scope="row">${esc(person.name)}</th>
+          <td><a href="mailto:${esc(person.email)}">${esc(person.email)}</a></td>
+          <td>${esc(scoreText(person))}</td>
+          <td class="${started(person) ? "status-started" : ""}">${esc(statusText(person))}</td>
+        </tr>
+      `).join("");
+    }
+
+    function csvCell(value) {
+      const text = String(value ?? "");
+      if (/[",\r\n]/.test(text)) return "\"" + text.replace(/"/g, "\"\"") + "\"";
+      return text;
+    }
+
+    function download() {
+      const people = visible();
+      const header = [t("colName"), t("colEmail"), t("colScore"), t("colStatus")];
+      const lines = [header].concat(people.map(person => [person.name, person.email || "", scoreText(person), statusText(person)]));
+      const csv = "\uFEFF" + lines.map(row => row.map(csvCell).join(",")).join("\r\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      const names = { all: "online-students.csv", started: "online-students-started.csv", not: "online-students-not-started.csv" };
+      link.href = url;
+      link.download = names[state.filter];
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    document.querySelector(".controls").addEventListener("click", event => {
+      const button = event.target.closest("button[data-filter]");
+      if (!button) return;
+      state.filter = button.dataset.filter;
+      button.parentElement.querySelectorAll("button").forEach(item => {
+        item.setAttribute("aria-pressed", item === button ? "true" : "false");
+      });
+      render();
+    });
+
+    document.querySelector(".lang").addEventListener("click", event => {
+      const button = event.target.closest("button[data-lang]");
+      if (!button || button.dataset.lang === lang) return;
+      lang = button.dataset.lang;
+      try { localStorage.setItem("aws-stats-lang", lang); } catch (error) { /* private mode */ }
+      render();
+    });
+
+    document.getElementById("download").addEventListener("click", download);
+
+    lang = initialLang();
+    render();
+  </script>
+</body>
+
+</html>
