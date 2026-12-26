@@ -9,20 +9,123 @@
 
 <body>
 
+    <h1>Animations</h1>
     <main>
-        <div class="box-1"></div>
-        <div class="box-2"></div>
+        <div class="box"></div>
+    </main>
+    <main>
+        <div class="box2"></div>
     </main>
 
-    <script src="main.js"></script>
 </body>
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        transition: 1s;
+    }
+
+    main {
+        width: 50%;
+        margin: 0 auto;
+        background-color: #333;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 400px;
+    }
+
+    .box {
+        height: 100px;
+        width: 100px;
+        background-color: red;
+        animation: movement;
+        animation-duration: 2s;
+        animation-direction: alternate;
+        animation-iteration-count: infinite;
+    }
+
+    .box2 {
+        height: 100px;
+        width: 100px;
+        background-color: red;
+        animation: movement2;
+        animation-duration: 2s;
+        animation-direction: alternate;
+        animation-iteration-count: infinite;
+    }
+
+    @keyframes movement {
+        from {
+            background-color: black;
+        }
+
+        to {
+            background-color: orange;
+            transform: rotate(360deg);
+        }
+    }
+
+    @keyframes movement2 {
+        from {
+            background-color: black;
+        }
+
+        to {
+                background-color: greenyellow;
+                transform: scale(2);
+        }
+    }
+</style>
 
 </html>
 
 <!-- 
-    margin          =>  tashqaridan bushliq
-    padding         =>  ichkaridan bushliq
+    -------------------------------------------------
+    Konteynerni ichidagi elementlarni urtaga quyish uchun ishlatiladi
+    ========================
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    -------------------------------------------------
+    -------------------------------------------------
+    ANIMATIONS:  animatsiya orqali elementni harxil qimirlatish mumkin
+                Uni ishlatish uchun, tag-ni belgilash kerak.
+    ========================
+    animation: istalgan-ism;
+    animation-duration: ...s;     =>  animatsiya qancha vaqt davom etadi
 
-        - 1-value  =>  4-ta taraf
-        - 2-values =>  1-vertikal, 2-gorizontal
+
+    ========================
+    ANIMATSIYANI UZI
+    Yasashning 1chi turi, u faqat 2 qismga bulinadi. 
+
+    @keyframes istalgan-ism {
+        from {}
+        to {}
+    }
+    -------------------------
+    Yasashning 2chi turi, u xoxlangan qismlarga bulinishi mumkin. 
+
+    @keyframes istalgan-ism {
+        0% {}
+        25% {}
+        50% {}
+        100% {}
+    }
+
+    -------------------------------------------------
+    2D    =>  Horizontal, Vertical
+    3D    =>  Deepth
+
+    X   =>  Horizontal
+    Y   =>  Vertical
+    Z   =>  Deepth
+
+    TRANSFORMATIONS
+        - rotate            =>  rotate(360deg) =>  [45deg], [90deg]...
+        - scale             =>  scale(2)      =>  1==100%    2==200%   0.5=50%
+        - skew              =>  skew(360deg) =>  [45deg], [90deg]...
+        - translate         =>  translate(X, Y) =>   [100px, 200px],  ...
 -->
